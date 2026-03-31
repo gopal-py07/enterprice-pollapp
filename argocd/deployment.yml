@@ -15,12 +15,42 @@ spec:
         app: django-poll-app
     spec:
       containers:
-      - name: django-poll-kube
-        imagePullPolicy: Always
-        image: gopalghule05/lnx_poll_prj_argocd:39
-        command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
-        ports:
-        - containerPort: 8000
+        - name: django-poll-kube
+          imagePullPolicy: Always
+          image: gopalghule05/lnx_poll_prj_argocd:39
+          command: ["gunicorn", "pollproject.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "120"]
+          env:
+            - name: DEBUG
+              value: "False"
+            - name: ALLOWED_HOSTS
+              value: "*"
+            - name: USE_POSTGRES
+              value: "False"
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:

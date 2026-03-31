@@ -1,0 +1,18 @@
+project_name         = "pollapp"
+aws_region           = "ap-south-1"
+vpc_cidr             = "10.20.0.0/16"
+public_subnet_cidrs  = ["10.20.1.0/24", "10.20.2.0/24"]
+private_subnet_cidrs = ["10.20.11.0/24", "10.20.12.0/24"]
+allowed_cidr_blocks  = ["0.0.0.0/0"]
+
+container_port    = 8000
+desired_count     = 1
+cpu               = 256
+memory            = 1024
+health_check_path = "/health/ready"
+
+db_name              = "poll"
+db_username          = "polladmin"
+db_password          = "replace-with-secret"
+db_allocated_storage = 30
+db_instance_class    = "db.t4g.micro"

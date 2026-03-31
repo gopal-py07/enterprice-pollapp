@@ -7,7 +7,30 @@ services:
         TAG: ${GITHUB_RUN_NUMBER}
     container_name: lnx_poll_prj_Jenkins
     image: gopalghule05/lnx_poll_prj_argocd:${GITHUB_RUN_NUMBER}
-    #image: gopalghule05/lnx_poll_prj_argocd:v100
-    command: python3 manage.py runserver 0.0.0.0:8000
+    command: gunicorn pollproject.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120
+    depends_on:
+      - db
+    environment:
+      DEBUG: "False"
+      ALLOWED_HOSTS: "*"
+      USE_POSTGRES: "True"
+      DB_NAME: poll
+      DB_USER: poll
+      DB_PASSWORD: poll
+      DB_HOST: db
+      DB_PORT: "5432"
     ports:
       - 8000:8000
+
+  db:
+    image: postgres:16-alpine
+    container_name: poll_postgres
+    environment:
+      POSTGRES_DB: poll
+      POSTGRES_USER: poll
+      POSTGRES_PASSWORD: poll
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

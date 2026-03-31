@@ -1,0 +1,42 @@
+{
+  "family": "poll-app-task",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "REPLACE_EXECUTION_ROLE_ARN",
+  "taskRoleArn": "REPLACE_TASK_ROLE_ARN",
+  "containerDefinitions": [
+    {
+      "name": "poll-app",
+      "image": "REPLACE_IMAGE_URI",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8000,
+          "hostPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "DEBUG", "value": "False" },
+        { "name": "ALLOWED_HOSTS", "value": "*" },
+        { "name": "USE_POSTGRES", "value": "True" },
+        { "name": "DB_NAME", "value": "poll" },
+        { "name": "DB_USER", "value": "polladmin" },
+        { "name": "DB_HOST", "value": "REPLACE_DB_HOST" },
+        { "name": "DB_PORT", "value": "5432" },
+        { "name": "DB_PASSWORD", "value": "REPLACE_DB_PASSWORD" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/poll-app",
+          "awslogs-region": "REPLACE_AWS_REGION",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
+
